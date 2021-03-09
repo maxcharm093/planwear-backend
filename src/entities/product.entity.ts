@@ -12,6 +12,7 @@ import slugify from '../helpers/slugify';
 
 import { Abstract } from './abstract.entity';
 import { User } from './user.entity';
+import { ProductCategory } from './product-category.entity';
 
 @Entity('products')
 export class Product extends Abstract {
@@ -29,6 +30,9 @@ export class Product extends Abstract {
     nullable: true,
   })
   content: string;
+
+  @ManyToOne(() => ProductCategory)
+  category: ProductCategory;
 
   @ManyToOne(() => User)
   author: User;
