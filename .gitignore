@@ -35,3 +35,9 @@ lerna-debug.log*
 
 # Env
 *.env
+.env
+.env.*
+*.pem
+*.p12
+*.pfx
+*.keystore

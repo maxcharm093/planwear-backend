@@ -1,32 +1,40 @@
-import { Module } from '@nestjs/common';
-import { MulterModule } from '@nestjs/platform-express';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { TwilioModule } from 'nestjs-twilio';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { Module } from '@nestjs/common'
+import { MulterModule } from '@nestjs/platform-express'
+import { ConfigModule, ConfigService } from '@nestjs/config'
+import { TypeOrmModule } from '@nestjs/typeorm'
+import { TwilioModule } from 'nestjs-twilio'
+import { AppController } from './app.controller'
+import { AppService } from './app.service'
 
-import { AppointmentModule } from '@components/appointment/appointment.module';
-import { ArticleModule } from '@components/article/article.module';
-import { CommonModule } from '@common/common.module';
-import { CompanyModule } from '@components/company/company.module';
-import { UserModule } from '@components/user/user.module';
-import { ServiceCategoryModule } from '@components/service-category/service-category.module';
-import { ServiceModule } from '@components/service/service.module';
+import { AppointmentModule } from '@components/appointment/appointment.module'
+import { ArticleModule } from '@components/article/article.module'
+// import { CommonModule } from '@common/common.module'
+import { CompanyModule } from '@components/company/company.module'
+import { UserModule } from '@components/user/user.module'
+import { ServiceCategoryModule } from '@components/service-category/service-category.module'
+import { ServiceModule } from '@components/service/service.module'
 
-import appConfig from '@config/app.config';
+import appConfig from '@config/app.config'
 
-import * as Joi from '@hapi/joi';
+import * as Joi from 'joi'
+import { DevtoolsModule } from '@nestjs/devtools-integration'
+import { GraphQLModule } from '@nestjs/graphql'
+import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo'
+import { join } from 'path'
+import { TokenModule } from './components/token/token.module'
+import { User } from '@entities/user.entity'
+import { Token } from '@entities/token.entity'
+import { IamModule } from './components/iam/iam.module'
 
 const ssl: {
-  [key: string]: boolean;
+  [key: string]: boolean
 } = {
   development: false,
   production: true,
-};
+}
 
 const sslOptions: {
-  [key: string]: any;
+  [key: string]: any
 } = {
   development: {},
   production: {
@@ -34,10 +42,40 @@ const sslOptions: {
       rejectUnauthorized: false,
     },
   },
-};
+}
+
+interface OriginalError {
+  message: string
+}
 
 @Module({
   imports: [
+    DevtoolsModule.register({
+      http: process.env.NODE_ENV !== 'production',
+    }),
+    GraphQLModule.forRoot<ApolloDriverConfig>({
+      driver: ApolloDriver,
+      autoSchemaFile: join(process.cwd(), 'src/schema.gql'),
+      buildSchemaOptions: {
+        orphanedTypes: [User, Token], // Include all related types
+      },
+      context: ({ req, res }) => ({ req, res }),
+      formatError: (error) => {
+        const originalError = error.extensions?.originalError as OriginalError
+
+        if (!originalError) {
+          return {
+            message: error.message,
+            code: error.extensions?.code,
+          }
+        }
+
+        return {
+          message: originalError.message,
+          code: error.extensions?.message,
+        }
+      },
+    }),
     TwilioModule.forRootAsync({
       useFactory: (configService: ConfigService) => ({
         accountSid: configService.get('TWILIO_ACCOUNT_SID'),
@@ -47,13 +85,13 @@ const sslOptions: {
     }),
     TypeOrmModule.forRootAsync({
       useFactory: (configService: ConfigService) => ({
-        url: configService.get('DATABASE_URL'),
+        // url: configService.get('DATABASE_URL'),
         type: 'postgres',
         host: configService.get('TYPEORM_HOST'),
         port: +configService.get('TYPEORM_PORT'),
         username: configService.get('TYPEORM_USERNAME'),
         password: configService.get('TYPEORM_PASSWORD'),
-        database: configService.get('TYPEORM_DATABASEE'),
+        database: configService.get('TYPEORM_DATABASE'),
         autoLoadEntities: true,
         synchronize: true /* development mode ONLY!!! */,
         ssl: ssl[configService.get('NODE_ENV')],
@@ -64,7 +102,7 @@ const sslOptions: {
     AppointmentModule,
     ArticleModule,
     CompanyModule,
-    CommonModule,
+    // CommonModule,
     ConfigModule.forRoot({
       isGlobal: true,
       load: [appConfig],
@@ -85,6 +123,8 @@ const sslOptions: {
     UserModule,
     ServiceCategoryModule,
     ServiceModule,
+    TokenModule,
+    IamModule,
   ],
   controllers: [AppController],
   providers: [AppService],

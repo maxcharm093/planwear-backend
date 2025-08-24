@@ -1,24 +1,51 @@
 <p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo_text.svg" width="320" alt="Nest Logo" /></a>
+  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
 </p>
 
-## OpenAPI
+## Current status
 
-https://planwear-backend.herokuapp.com/api/
+**Work in progress** - pre-alpha stage!!! Last days was very effective, let's dive in:
+
+- [x] Identity and Access Management
+
+Enterprise-grade IAM module was created. Build up entirely using JWT identity & access management module offers guards for protecting routes, user and roles decorators, refresh tokens, invalidating tokens using REDIS, nad Role-Based Access Control. Future DLC will include:
+
+- [ ] Policy-Based Authorization, which will replace RBAC
+- [ ] API Keys for additional features
+- [ ] 2FA
+- [ ] Sessions with Passport, and again using REDIS
+
+Additional work done in march:
+
+- [x] GraphQL implementation (almost everywhere, but not final yet)
+
+Instead of classic REST API, were was problems like under & over-fetching. GraphQL also is strongly typed, so this is an another win for application.
+
+- [x] Swagger was removed
+
+It's not needed with GraphQL.
+
+- [x] Transition from NestJS version 7.x to 11.x
+
+Smooth AF.
 
 ## Description
 
 Rest API application for PlanWEAR (Manage appointments & organize schedules), build in [Nest](https://github.com/nestjs/nest) framework.
 
+## Deployment
+
+Check out [Mau](https://mau.nestjs.com), official platform for deploying NestJS applications on AWS.
+
 ## Database Structure
 
 **Work in progress** - nothing final yet, nightly tweaks are made!!! Diagram may not represent current entities model.
 
-![PostgreSQL Database Structure](https://restyled.pl/dev/planwear_db_diagram.png)
+![PostgreSQL Database Structure](public/db-diagram.png)
 
-## Current status
+## Project Graph [Modules]
 
-**Work in progress** - pre-alpha stage!!!
+![Modules Graph](public/modules-graph.png)
 
 ## External services
 
@@ -43,25 +70,25 @@ Important: Twilio credentials, while not neccessary needed at the moment, **will
 
 ## Entities
 
-[x] Abstract (extends other entities with id [uuid], createdAt & updatedAt fields)  
-[x] Appointment  
-[x] Article  
-[x] BillingAddress  
-[x] Comment  
-[x] Company  
-[x] Country  
-[x] Event  
-[x] Photo  
-[x] ProductCategory  
-[x] Product  
-[x] Schedule  
-[x] ServiceCategory  
-[x] ServicesBooked  
-[x] ServicesProvided  
-[x] Service  
-[x] Tag  
-[x] Token  
-[x] User  
+- [x] Abstract (extends other entities with id [uuid], createdAt & updatedAt fields)
+- [x] Appointment
+- [x] Article
+- [x] BillingAddress
+- [x] Comment
+- [x] Company
+- [x] Country
+- [x] Event
+- [x] Photo
+- [x] ProductCategory
+- [x] Product
+- [x] Schedule
+- [x] ServiceCategory
+- [x] ServicesBooked
+- [x] ServicesProvided
+- [x] Service
+- [x] Tag
+- [x] Token
+- [x] User
 
 ## Migrations
 
@@ -70,7 +97,7 @@ Not set-up yet, work in progress. TypeORM synchronize option is set to true - de
 ## Installation
 
 ```bash
-$ npm install
+$ pnpm install
 ```
 
 ## Docker
@@ -79,32 +106,6 @@ $ npm install
 $ docker-compose up -d
 ```
 
-## Running the app
-
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
-```
-
-## Test
-
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
 ## Stay in touch
 
-- Author - kontakt@egocentryk.pl
+Author - lukasz [dot] skowron [at] gmail.com
